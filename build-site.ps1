@@ -9,7 +9,8 @@ $root = [IO.Path]::GetFullPath($PSScriptRoot)
 $out = Join-Path $root 'docs'
 $chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
 $stamp = Get-Date -Format 'yyyyMMddHHmm'
-$pages = 'index.html', 'shop.html', 'scent-school.html', 'contact.html', 'hawas-og.html', 'hawas-fire.html', 'rebel.html', 'vulcan-feu.html'
+# Every fragrance page listed in data.js is built too, so a new perfume needs no change here
+$pages = @('index.html', 'shop.html', 'scent-school.html', 'contact.html', 'policies.html') + ([regex]::Matches([IO.File]::ReadAllText((Join-Path $root 'js\data.js')), 'page:\s*"([^"]+)"') | ForEach-Object { $_.Groups[1].Value })
 
 # 1. Read the web address from data.js
 $data = [IO.File]::ReadAllText((Join-Path $root 'js\data.js'))
@@ -43,7 +44,7 @@ function Send-Cdp($method, $params) {
 # Removes what only exists while the page is running, then returns the page as text
 $clean = @'
 (function(){
-  document.querySelectorAll('.thread,.drawer').forEach(function(n){n.remove()});
+  document.querySelectorAll('.thread,.drawer,.promo').forEach(function(n){n.remove()});
   document.querySelectorAll('.in').forEach(function(n){n.classList.remove('in')});
   document.querySelectorAll('[style*="--py"]').forEach(function(n){n.style.removeProperty('--py');if(!n.getAttribute('style'))n.removeAttribute('style')});
   document.querySelectorAll('[data-quiz]').forEach(function(n){n.innerHTML=''});
@@ -66,10 +67,15 @@ try {
   Copy-Item (Join-Path $root 'js') $out -Recurse
   Copy-Item (Join-Path $root 'assets') $out -Recurse
   foreach ($page in $pages) {
-    [void](Send-Cdp 'Page.navigate' @{ url = "http://localhost:$Port/$page" })
-    Start-Sleep -Milliseconds 1800
-    $res = (Send-Cdp 'Runtime.evaluate' @{ expression = $clean; returnByValue = $true }) | ConvertFrom-Json
-    $html = $res.result.result.value
+    # a page that is still loading gives nothing back, so wait a little longer and try again
+    $html = $null
+    for ($try = 1; $try -le 4 -and -not ($html -match 'site-foot'); $try++) {
+      [void](Send-Cdp 'Page.navigate' @{ url = "http://localhost:$Port/$page" })
+      Start-Sleep -Milliseconds (1800 * $try)
+      $res = (Send-Cdp 'Runtime.evaluate' @{ expression = $clean; returnByValue = $true }) | ConvertFrom-Json
+      $html = $res.result.result.value
+    }
+    if (-not $html) { throw "Could not build $page" }
     $html = $html.Replace('href="css/style.css"', "href=`"css/style.css?v=$stamp`"").Replace('src="js/data.js"', "src=`"js/data.js?v=$stamp`"").Replace('src="js/main.js"', "src=`"js/main.js?v=$stamp`"")
     if (-not $html -or $html -notmatch 'site-foot') { throw "Could not build $page" }
     [IO.File]::WriteAllText((Join-Path $out $page), $html, (New-Object Text.UTF8Encoding $false))

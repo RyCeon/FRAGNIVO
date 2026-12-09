@@ -17,3 +17,21 @@ apple-green 9893810 | apple-water 38068 | cedar-slices 2768391 are from Pexels.
 
 vanilla 14381803 is from Pexels.
 french-avenue-vulcan-feu-100ml-bottle.png is cut from FRAGNIVO's own photograph.
+
+Updated December 2026 (13-fragrance range)
+More Pexels photos:
+ice 34839810 | frost-glass 13066103 | dates 15913423 | praline 34533460 | tonka 5669187 (cardamom and spices)
+saffron 10487658 | leather 6045051 | lavender 9790648 | bergamot 214173 (lime) | blackcurrant 10067663
+oud-smoke 6719771 | tobacco 27793719 | gold-silk 7232404 | black-marble 6788338 | silver 17709770
+night-city 10542146 | desert-night 7271878 | forest-dark 20182900 | birch-wood 18611106 | apple-red 25315409
+lion-gold 16394366 | wolf-night 13367188
+
+Bottle images (*-100ml-bottle.png) are now the brands' own product photos, with the background removed:
+rayhaan-wolf, rayhaan-lion        rayhaanperfumes.com
+afnan-9pm, afnan-9pm-rebel, afnan-9pm-night-out, afnan-supremacy-silver    afnan.com
+rasasi-hawas-ice, rasasi-hawas-for-him    rasasionline.com
+rasasi-hawas-fire                 rasasistore.com
+lattafa-khamrah, lattafa-hayaati, lattafa-hayaati-gold-elixir    lattafa-usa.com
+The earlier AI concept bottles for Hawas for Him, Hawas Fire and 9PM Rebel are kept privately in
+"Reference Assests/Removed from public site". Vulcan Feu is still from FRAGNIVO's own photograph.
+decant-*.png are FRAGNIVO's own drawing, rendered from the site's decant artwork.

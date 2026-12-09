@@ -2,8 +2,10 @@
 (function () {
   "use strict";
 
-  var C = FRAGNIVO_CONFIG, F = FRAGNIVO_FRAGRANCES;
-  var byId = {}; F.forEach(function (f) { byId[f.id] = f; });
+  var C = FRAGNIVO_CONFIG, F = FRAGNIVO_FRAGRANCES; // F is listed best seller first
+  var byId = {}; F.forEach(function (f, i) { byId[f.id] = f; f.rank = i; });
+  var FEATURED = F.filter(function (f) { return f.featured; });
+  var OTHERS = F.filter(function (f) { return !f.featured; });
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var body = document.body;
   var SIZES = { decant: "10 ml decant", bottle: "100 ml bottle" };
@@ -67,7 +69,8 @@
   /* --- shared header, footer and WhatsApp button ---------------------------- */
   function renderChrome() {
     var links = '<a href="shop.html">Shop</a><a href="index.html#find">Find your scent</a><a href="scent-school.html">Scent School</a>' +
-      F.map(function (f) { return '<a class="nav__only-menu" href="' + f.page + '">' + esc(f.name) + "</a>"; }).join("") + '<a class="nav__only-menu nav__contact" href="contact.html">Contact us</a>';
+      FEATURED.map(function (f) { return '<a class="nav__only-menu" href="' + f.page + '">' + esc(f.name) + "</a>"; }).join("") +
+      '<a class="nav__only-menu" href="shop.html">All ' + F.length + " fragrances</a>" + '<a class="nav__only-menu nav__contact" href="contact.html">Contact us</a>';
     var head = document.createElement("header");
     head.className = "site-head";
     head.innerHTML =
@@ -91,12 +94,16 @@
       '<a class="btn btn--line" href="contact.html">Contact us</a></div></div>' +
       '<div class="site-foot__mid wrap">' +
       '<div class="site-foot__brand"><img class="site-foot__logo" src="assets/logo/fragnivo-logo-ivory.svg" alt="FRAGNIVO. Perfumes, Fragrances, Decants">' + socialHTML() + "</div>" +
-      '<ul><li><a href="shop.html">Shop all</a></li>' + F.map(function (f) { return '<li><a href="' + f.page + '">' + esc(f.name) + "</a></li>"; }).join("") + '<li><a href="scent-school.html">Scent School</a></li></ul>' +
+      '<ul><li><a href="shop.html">Shop all</a></li>' + F.map(function (f) { return '<li><a href="' + f.page + '">' + esc(f.name) + "</a></li>"; }).join("") + '</ul>' +
       '<ul><li><a href="' + waLink("Hi FRAGNIVO, I have a question.") + '" target="_blank" rel="noopener">WhatsApp</a></li>' +
       '<li><a href="tel:' + esc(C.phoneLink) + '">' + esc(C.phoneDisplay) + '</a></li>' +
-      '<li><a href="mailto:' + esc(C.email) + '">' + esc(C.email) + "</a></li></ul></div>" +
+      '<li><a href="mailto:' + esc(C.email) + '">' + esc(C.email) + "</a></li>" +
+      '<li class="site-foot__gap"><a href="scent-school.html">Scent School</a></li>' +
+      '<li><a href="policies.html#delivery">Delivery &amp; returns</a></li>' +
+      '<li><a href="policies.html#terms">Terms of sale</a></li>' +
+      '<li><a href="policies.html#privacy">Privacy notice</a></li></ul></div>' +
       '<p class="site-foot__small wrap">Fragrance notes are a guide, and every scent wears differently on skin. Mood photographs are not the product, and bottle images are for illustration, so actual packaging may differ. ' +
-      "Product and brand names belong to their owners. FRAGNIVO is an independent retailer. &copy; " + new Date().getFullYear() + " FRAGNIVO.</p>";
+      "FRAGNIVO is an independent retailer and is not affiliated with, endorsed by or sponsored by any perfume house. Brand and product names are used only to identify the original fragrance and belong to their owners. Perfume contains alcohol and is flammable. &copy; " + new Date().getFullYear() + " FRAGNIVO.</p>";
     if (!$(".site-foot")) body.appendChild(foot);
 
     var wa = document.createElement("a");
@@ -156,6 +163,32 @@
 
   function fillData() {
     function fill(sel, fn) { $$(sel).forEach(function (el) { if (!el.firstChild) el.innerHTML = fn(el); }); }
+    // contact details from data.js, e.g. on the Terms page
+    $$("[data-c]").forEach(function (el) { el.textContent = C[el.getAttribute("data-c")] || el.getAttribute("data-empty") || ""; });
+    // the opening carousel: one slide per fragrance, best sellers first
+    var slides = $(".hero__slides"), ticks = $(".hero__ticks");
+    if (slides && !$("[data-slide]", slides)) {
+      F.forEach(function (f) {
+        var a = document.createElement("article");
+        a.className = "slide"; a.setAttribute("data-slide", f.id);
+        slides.appendChild(a);
+      });
+      if (ticks) ticks.innerHTML = '<i class="is-on"></i>' + F.map(function () { return "<i></i>"; }).join("");
+    }
+    $$("[data-total]").forEach(function (el) { el.textContent = F.length; });
+    $$("[data-others]").forEach(function (el) { el.textContent = OTHERS.length; });
+    fill("[data-more-row]", function () {
+      return OTHERS.map(function (f) {
+        var pic = f.bottleImage ? '<img src="assets/img/' + f.bottleImage + '" width="' + f.bottleSize[0] + '" height="' + f.bottleSize[1] + '" alt="' + esc(f.fullName) + ' 100 ml bottle" loading="lazy">' : decantSVG(f);
+        return '<li><a class="mcard" href="' + f.page + '"><span class="mcard__pic">' + pic + "</span>" +
+          '<span class="mcard__brand">' + esc(f.brand) + '</span><b class="mcard__name">' + esc(f.name) + "</b>" +
+          '<span class="mcard__line">' + esc(f.tagline) + '</span><span class="mcard__price">10 ml decant ' + rs(f.decant) + "<br>100 ml bottle " + rs(f.bottle) + "</span></a></li>";
+      }).join("");
+    });
+    $$("[data-all-names]").forEach(function (el) {
+      var n = F.map(function (f) { return f.fullName; });
+      el.textContent = n.slice(0, -1).join(", ") + " and " + n[n.length - 1];
+    });
     fill("[data-stage]", function (el) { return stage(byId[el.getAttribute("data-stage")]); });
     fill("[data-decant]", function (el) { return decantSVG(byId[el.getAttribute("data-decant")]); });
     fill("[data-slide]", function (el) { return slideHTML(byId[el.getAttribute("data-slide")]); });
@@ -172,26 +205,27 @@
       ["How much is " + f.fullName + " in Sri Lanka?", "At FRAGNIVO the 10 ml decant is " + plainRs(f.decant) + " and the 100 ml bottle is " + plainRs(f.bottle) + ". Shipping is charged separately."],
       ["What does " + f.fullName + " smell like?", f.story + " Opens with " + f.notes.top.join(", ") + ". Heart of " + f.notes.heart.join(", ") + ". Base of " + f.notes.base.join(", ") + "."],
       ["Is " + f.fullName + " for men or women?", f.wearer === "Men" ? "It is sold as a men's fragrance, though anyone can wear it." : "It is sold as a fragrance for both men and women."],
-      ["What is a 10 ml decant?", "A decant is a smaller amount of fragrance transferred from the original bottle into a separate spray atomiser. It lets you wear " + f.name + " for several days before you decide on the full bottle."],
+      ["What is a 10 ml decant?", "A decant is a smaller amount of fragrance that FRAGNIVO transfers from an authentic, full-size bottle into our own spray atomiser. It lets you wear " + f.name + " for several days before you decide on the full bottle."],
       ["How do I order " + f.name + "?", "Pick your size and leave your name, phone, email and address. We contact you to confirm your order and shipping, and you pay on delivery. You can also message us on WhatsApp."]
     ];
   }
   function renderSeo() {
     var page = body.getAttribute("data-page"), id = body.getAttribute("data-id"), f = byId[id], U = C.siteUrl;
-    var files = { home: "", shop: "shop.html", guide: "scent-school.html", contact: "contact.html" };
+    var files = { home: "", shop: "shop.html", guide: "scent-school.html", contact: "contact.html", policies: "policies.html" };
     var path = f ? f.page : files[page], url = U + "/" + path, head = document.head;
     var title = {
       home: "FRAGNIVO | Authentic Perfumes & 10 ml Decants in Sri Lanka",
       shop: "Shop Perfumes in Sri Lanka | Bottles & 10 ml Decants | FRAGNIVO",
       guide: "Perfume Guide: Decants, EDP vs EDT, Notes & More | FRAGNIVO",
-      contact: "Contact FRAGNIVO | Perfumes in Sri Lanka"
+      contact: "Contact FRAGNIVO | Perfumes in Sri Lanka",
+      policies: "Terms, Privacy, Delivery & Returns | FRAGNIVO"
     }[page] || (f.seoTitle + " | FRAGNIVO");
     if (title.length > 65 && f) title = f.seoTitle;
     var plain = function (n) { return plainRs(n); };
     var from = Math.min.apply(null, F.map(function (p) { return p.decant; }));
     var desc = f ? "Buy " + f.fullName + " in Sri Lanka: 10 ml decant " + plain(f.decant) + " or 100 ml bottle " + plain(f.bottle) + ". " + f.seoNotes + " Pay on delivery at FRAGNIVO."
       : $('meta[name="description"]').getAttribute("content").replace("{from}", plain(from));
-    var image = U + "/assets/img/" + (f ? (f.bottleImage || "decant-" + f.id + ".png") : "rasasi-hawas-fire-100ml-bottle.png");
+    var image = U + "/assets/img/" + (f ? (f.bottleImage || "decant-" + f.id + ".png") : "lattafa-khamrah-100ml-bottle.png");
     function meta(attr, key, val) {
       var m = $("meta[" + attr + '="' + key + '"]');
       if (!m) { m = document.createElement("meta"); m.setAttribute(attr, key); head.appendChild(m); }
@@ -340,8 +374,30 @@
   }
 
   /* --- home: each perfume beside its own real notes ---------------------------- */
+  // the featured fragrances show straight away; the rest open with one button
   function notesHTML() {
-    return F.map(function (f) {
+    if (!OTHERS.length) return noteRows(FEATURED);
+    return noteRows(FEATURED) +
+      '<div class="nrows__rest" id="notes-rest" hidden>' + noteRows(OTHERS) + "</div>" +
+      '<div class="nrows__toggle"><p>Curious about the other ' + OTHERS.length + "? Every bottle has its own story.</p>" +
+      '<button class="btn btn--ghost" type="button" aria-expanded="false" aria-controls="notes-rest" data-notes-more>' +
+      '<span>See what&rsquo;s inside all ' + F.length + ' fragrances</span><span hidden>Show fewer</span></button></div>';
+  }
+  function initNotesMore() {
+    var b = $("[data-notes-more]"), rest = $("#notes-rest");
+    if (!b || !rest) return;
+    b.addEventListener("click", function () {
+      var open = rest.hidden;
+      rest.hidden = !open;
+      b.setAttribute("aria-expanded", open ? "true" : "false");
+      b.children[0].hidden = open; b.children[1].hidden = !open;
+      if (open) $$(".wipe", rest).forEach(function (e) { e.classList.add("in"); });
+      else b.closest(".pics").scrollIntoView({ block: "start" });
+      window.dispatchEvent(new Event("resize")); // redraws the gold line for the new page height
+    });
+  }
+  function noteRows(list) {
+    return list.map(function (f) {
       var pic = f.bottleImage
         ? '<img src="assets/img/' + f.bottleImage + '" width="' + f.bottleSize[0] + '" height="' + f.bottleSize[1] + '" alt="' + esc(f.fullName) + ' 100 ml bottle" loading="lazy">'
         : '<img src="assets/img/decant-' + f.id + '.png" alt="' + esc(f.fullName) + ' 10 ml decant" loading="lazy">';
@@ -359,7 +415,7 @@
     var grid = $("[data-shop]");
     if (!grid) return;
     if (!grid.firstChild) grid.innerHTML = F.map(function (f) {
-      return '<li class="card" data-family="' + esc(f.family) + '"><div class="card__stage">' + stage(f) + "</div>" +
+      return '<li class="card" data-family="' + esc(f.family) + '" data-rank="' + f.rank + '" data-price="' + f.decant + '"><div class="card__stage">' + stage(f) + "</div>" +
         '<div class="card__body"><p class="card__brand">' + esc(f.brand) + " &middot; " + esc(f.concentration) + "</p>" +
         '<h2 class="card__name"><a href="' + f.page + '">' + esc(f.fullName) + "</a></h2>" +
         '<p class="card__line">' + esc(f.tagline) + "</p>" +
@@ -383,6 +439,17 @@
     }
     bar.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) show(b.textContent); });
     show("All");
+
+    var sort = $("[data-sort]");
+    if (sort) sort.addEventListener("change", function () {
+      var by = sort.value;
+      $$(".card", grid).sort(function (a, b) {
+        var pa = +a.getAttribute("data-price"), pb = +b.getAttribute("data-price"), ra = +a.getAttribute("data-rank"), rb = +b.getAttribute("data-rank");
+        if (by === "low") return pa - pb || ra - rb;
+        if (by === "high") return pb - pa || ra - rb;
+        return ra - rb;
+      }).forEach(function (c) { grid.appendChild(c); });
+    });
   }
 
   /* --- fragrance pages ------------------------------------------------------ */
@@ -395,8 +462,11 @@
         return '<li class="stage stage--' + (i + 1) + '"><figure class="img wipe"><img src="assets/img/' + f.stages[i][0] + '.jpg" alt="' + esc(f.stages[i][1]) + '" loading="lazy"></figure>' +
           '<div class="reveal"><p class="eyebrow eyebrow--dark">' + stageName[i][1] + "</p><h3>" + stageName[i][0] + "</h3><p>" + esc(f.notes[k].join(", ")) + "</p></div></li>";
       }).join("");
-      var spec = [["Brand", f.brand], ["Fragrance", f.fullName], ["Concentration", f.concentration], ["Released", f.year], ["Sold for", f.wearer], ["Scent type", f.scentType], ["Sizes", "10 ml decant, 100 ml bottle"]];
-      var others = F.filter(function (o) { return o !== f; });
+      var spec = [["Brand", f.brand], ["Fragrance", f.fullName], ["Concentration", f.concentration], ["Released", f.year], ["Sold for", f.wearer], ["Scent type", f.scentType], ["Sizes", "10 ml decant, 100 ml bottle"]].filter(function (s) { return s[1] != null; });
+      // three suggestions: the same scent family first, then the best sellers
+      var others = F.filter(function (o) { return o !== f; }).sort(function (a, b) {
+        return ((b.family === f.family) - (a.family === f.family)) || a.rank - b.rank;
+      }).slice(0, 3);
       var g = f.gallery;
       app.innerHTML =
         '<section class="p-hero"><img src="assets/img/' + f.hero + '.jpg" alt="' + esc(f.heroAlt) + '" fetchpriority="high" data-parallax="0.12"><div class="p-hero__shade"></div>' +
@@ -478,7 +548,8 @@
       '<input class="hp" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true"></div>' +
       '<p class="form__error" role="alert" hidden></p>' +
       '<button class="btn btn--wide" type="submit">Place order request</button>' +
-      '<p class="drawer__fine">No payment now. Pay on delivery. ' + esc(C.shippingNote) + "</p></form>" +
+      '<p class="drawer__fine">No payment now. Pay on delivery. ' + esc(C.shippingNote) +
+      ' We use your details only to confirm and deliver your order. By ordering you agree to our <a href="policies.html#terms">terms of sale</a>, and you can read our <a href="policies.html#privacy">privacy notice</a>.</p></form>' +
       '<div class="drawer__done" hidden></div></div></aside>';
     body.appendChild(drawer);
     drawer.addEventListener("click", function (e) {
@@ -635,7 +706,7 @@
       sendEmail("New message from " + d.name, { name: d.name, phone: d.phone, email: d.email, message: msg }).then(function (sent) {
         var done = $(".form__done", form);
         var mail = "mailto:" + C.email + "?subject=" + encodeURIComponent("Message from " + d.name) + "&body=" + encodeURIComponent(msg);
-        $$(".field,.form__h,button[type=submit]", form).forEach(function (n) { n.hidden = true; n.style.display = "none"; });
+        $$(".field,.form__h,.form__fine,button[type=submit]", form).forEach(function (n) { n.hidden = true; n.style.display = "none"; });
         done.innerHTML = sent
           ? "<h3>Thank you.</h3><p>We have your message and will get back to you soon.</p>"
           : "<h3>One last step.</h3><p>Send your message to us directly:</p>" +
@@ -646,54 +717,140 @@
     });
   }
 
+  /* --- "Find your scent" pop-up: once per visit ------------------------------
+     A visit ends when someone has been away for promoAwayMinutes. Each page view and
+     each bit of activity moves the "last seen" time on, so moving between pages, or
+     coming back after a short break, never shows it twice. */
+  var SEEN = "fragnivo-last-seen", QUIZ_DONE = "fragnivo-quiz-done";
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function initPromo() {
+    var now = Date.now(), gap = (C.promoAwayMinutes || 20) * 60000;
+    var last = +store(SEEN) || 0, quizAt = +store(QUIZ_DONE) || 0;
+    var newVisit = !last || now - last > gap;
+    var stamp = 0;
+    function touch() { var t = Date.now(); if (t - stamp > 15000) { stamp = t; store(SEEN, String(t)); } }
+    touch();
+    ["scroll", "click", "keydown", "touchstart"].forEach(function (ev) { window.addEventListener(ev, touch, { passive: true }); });
+    window.addEventListener("pagehide", function () { store(SEEN, String(Date.now())); });
+
+    var tookQuizLately = quizAt && now - quizAt < 30 * 864e5;
+    if (C.promoPopup === false || !newVisit || tookQuizLately || location.hash === "#find") return;
+
+    var isHome = body.getAttribute("data-page") === "home";
+    var picks = F.slice(0, 3);
+    var from = Math.min.apply(null, F.map(function (f) { return f.decant; }));
+    var box = document.createElement("div");
+    box.className = "promo";
+    box.innerHTML =
+      '<div class="promo__veil" data-promo-close></div>' +
+      '<section class="promo__card" role="dialog" aria-modal="true" aria-labelledby="promo-title" tabindex="-1">' +
+      '<button class="promo__x" type="button" data-promo-close aria-label="Close">&times;</button>' +
+      '<div class="promo__art" aria-hidden="true"><img src="assets/img/smoke.jpg" alt="">' +
+      '<span class="promo__ring"></span>' +
+      '<div class="promo__trio">' + picks.map(function (f, i) { return '<span class="promo__d promo__d--' + (i + 1) + '">' + decantSVG(f) + "</span>"; }).join("") + "</div></div>" +
+      '<div class="promo__text"><p class="eyebrow eyebrow--dark">Find your scent &middot; 3 questions</p>' +
+      '<h2 class="promo__title" id="promo-title">Not sure where to start? <em>Let us match you.</em></h2>' +
+      "<p>Tell us when you will wear it, what draws you in and how it should feel. We will pick your match from all " + F.length +
+      " fragrances, and you can try it as a 10&nbsp;ml decant from " + rs(from) + ".</p>" +
+      '<div class="promo__cta"><a class="btn btn--gold" href="' + (isHome ? "#find" : "index.html#find") + '" data-promo-go>Find my scent</a>' +
+      '<button class="promo__later" type="button" data-promo-close>Maybe later</button></div></div></section>';
+
+    var opener = null;
+    function open() {
+      // wait while the visitor is busy: ordering, using the menu or typing
+      if (body.classList.contains("drawer-open") || body.classList.contains("menu-open")) { setTimeout(open, 4000); return; }
+      var a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { setTimeout(open, 4000); return; }
+      var find = $("#find");
+      if (find) { var r = find.getBoundingClientRect(); if (r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4) return; } // already looking at it
+      opener = a;
+      body.appendChild(box);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add("is-in"); $(".promo__card", box).focus(); }); });
+      document.addEventListener("keydown", onKey);
+    }
+    function close() {
+      box.classList.remove("is-in");
+      document.removeEventListener("keydown", onKey);
+      setTimeout(function () { box.remove(); }, 500);
+      if (opener && opener.focus) opener.focus();
+    }
+    function onKey(e) {
+      if (e.key === "Escape") return close();
+      if (e.key !== "Tab") return;
+      var f = $$("a,button", box), first = f[0], end = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); end.focus(); }
+      else if (!e.shiftKey && document.activeElement === end) { e.preventDefault(); first.focus(); }
+    }
+    box.addEventListener("click", function (e) {
+      if (e.target.closest("[data-promo-close]")) close();
+      if (e.target.closest("[data-promo-go]") && isHome) { e.preventDefault(); close(); $("#find").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }); }
+    });
+    setTimeout(open, 4000);
+  }
+
   /* --- scent finder --------------------------------------------------------- */
   function initQuiz() {
     var box = $("[data-quiz]");
     if (!box) return;
+    // Every fragrance in data.js carries a "finder" entry. The first word in each list counts in full,
+    // later words count half. All fragrances are scored, and the highest three are shown.
     var Q = [
-      { q: "When will you wear it most?", a: [
-        ["At work and through the day", { "hawas-og": 2, "vulcan-feu": 1 }],
-        ["Out in the sun", { "vulcan-feu": 2, "hawas-og": 1 }],
-        ["Evenings and nights out", { "rebel": 2, "hawas-fire": 1 }],
-        ["Special occasions", { "hawas-fire": 2, "rebel": 1 }]] },
-      { q: "Which one pulls you in?", a: [
-        ["Sea air and clean skin", { "hawas-og": 3 }],
-        ["Warm amber and stone", { "hawas-fire": 3 }],
-        ["Caramel and vanilla", { "rebel": 3 }],
-        ["Ripe tropical fruit", { "vulcan-feu": 3, "rebel": 1 }]] },
-      { q: "How should it make you feel?", a: [
-        ["Fresh and easy", { "hawas-og": 2 }],
-        ["Quietly confident", { "hawas-fire": 2 }],
-        ["Playful", { "rebel": 2 }],
-        ["Sunny and relaxed", { "vulcan-feu": 2 }]] }
+      { q: "When will you wear it most?", key: "when", weight: 2, a: [
+        ["At work and through the day", "day"],
+        ["Out in the sun", "sun"],
+        ["Evenings and nights out", "night"],
+        ["Special occasions", "special"]] },
+      { q: "Which one pulls you in?", key: "smell", weight: 3, a: [
+        ["Sea air and citrus", "fresh"],
+        ["Warm amber and spice", "amber"],
+        ["Vanilla and caramel", "sweet"],
+        ["Ripe tropical fruit", "fruity"],
+        ["Coffee, dates and cinnamon", "gourmand"],
+        ["Dark woods and leather", "woody"]] },
+      { q: "How should it make you feel?", key: "feel", weight: 2, a: [
+        ["Fresh and easy", "fresh"],
+        ["Quietly confident", "confident"],
+        ["Playful", "playful"],
+        ["Sunny and relaxed", "sunny"],
+        ["Bold and noticed", "bold"]] }
     ];
-    var step, score, tiebreak;
-    function start() { step = 0; score = {}; tiebreak = null; show(); }
+    var step, picks;
+    function start() { step = 0; picks = []; show(); }
     function show() {
       if (step === Q.length) return result();
       var q = Q[step];
       box.innerHTML = '<p class="eyebrow">Find your scent &middot; ' + (step + 1) + " of " + Q.length + "</p>" +
         '<h2 class="find__q">' + esc(q.q) + "</h2>" +
-        '<div class="find__opts">' + q.a.map(function (o, i) { return '<button type="button" data-a="' + i + '">' + esc(o[0]) + "</button>"; }).join("") + "</div>";
+        '<div class="find__opts">' + q.a.map(function (o, i) { return '<button type="button" data-a="' + i + '">' + esc(o[0]) + "</button>"; }).join("") +
+        "</div>" + (step ? '<button class="find__again" type="button" data-back>Back</button>' : "");
+    }
+    function scoreOf(f) {
+      return Q.reduce(function (s, q, i) {
+        var list = (f.finder && f.finder[q.key]) || [], at = list.indexOf(picks[i]);
+        return s + (at < 0 ? 0 : at === 0 ? q.weight : q.weight / 2);
+      }, 0);
     }
     function result() {
-      var best = F.slice().sort(function (a, b) {
-        var d = (score[b.id] || 0) - (score[a.id] || 0);
-        return d || (b.id === tiebreak ? 1 : a.id === tiebreak ? -1 : 0);
-      })[0];
+      store(QUIZ_DONE, String(Date.now()));
+      var top = F.map(function (f) { return { f: f, s: scoreOf(f) }; })
+        .sort(function (a, b) { return b.s - a.s || a.f.rank - b.f.rank; })
+        .slice(0, 3).map(function (r) { return r.f; });
+      var best = top[0];
       box.innerHTML = '<div class="find__result"><div class="find__decant">' + decantSVG(best) + "</div><div>" +
         '<p class="eyebrow">Your match</p><h2 class="find__name"><a href="' + best.page + '">' + esc(best.lead) + " <em>" + esc(best.accent) + "</em></a></h2>" +
+        '<p class="find__brand">' + esc(best.fullName) + "</p>" +
         '<p class="find__why">' + esc(best.tagline) + " " + esc(best.bestFor) + "</p>" +
         '<div class="buy"><button class="buy__opt buy__opt--main" type="button" data-order="' + best.id + ':decant"><span>Try 10 ml decant</span><b>' + rs(best.decant) + "</b></button></div>" +
+        '<div class="find__also"><p class="eyebrow">Also worth trying</p><ul>' + top.slice(1).map(function (f) {
+          return '<li><a href="' + f.page + '"><b>' + esc(f.name) + "</b><span>" + esc(f.tagline) + "</span></a>" +
+            '<button type="button" data-order="' + f.id + ':decant">10 ml, ' + rs(f.decant) + "</button></li>";
+        }).join("") + "</ul></div>" +
         '<button class="find__again" type="button" data-again>Start again</button></div></div>';
     }
     box.addEventListener("click", function (e) {
       var b = e.target.closest("[data-a]");
-      if (b) {
-        var w = Q[step].a[+b.getAttribute("data-a")][1];
-        Object.keys(w).forEach(function (k) { score[k] = (score[k] || 0) + w[k]; if (step === 1 && w[k] === 3) tiebreak = k; });
-        step++; show();
-      }
+      if (b) { picks[step] = Q[step].a[+b.getAttribute("data-a")][1]; step++; show(); }
+      if (e.target.closest("[data-back]")) { step--; show(); }
       if (e.target.closest("[data-again]")) start();
     });
     start();
@@ -799,6 +956,8 @@
   fillData();
   initHero();
   initQuiz();
+  initNotesMore();
+  initPromo();
   initContact();
   document.addEventListener("click", function (e) {
     var b = e.target.closest("[data-order]");
