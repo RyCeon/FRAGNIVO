@@ -45,7 +45,7 @@ var FRAGNIVO_FRAGRANCES = [
     id: "khamrah",
     featured: true,
     noteShots: [["cinnamon", "Cinnamon", "Opens"], ["dates", "Dates", "Heart"], ["sap", "Amberwood and vanilla", "Stays"]],
-    bottleImage: "lattafa-khamrah-100ml-bottle.png",
+    bottleImage: "lattafa-khamrah-100ml-bottle.webp",
     bottleSize: [490, 640],
     family: "Sweet",
     page: "khamrah.html",
@@ -81,7 +81,7 @@ var FRAGNIVO_FRAGRANCES = [
     id: "afnan-9pm",
     featured: true,
     noteShots: [["apple-red", "Apple", "Opens"], ["lavender", "Lavender", "Opens"], ["vanilla", "Vanilla", "Stays"]],
-    bottleImage: "afnan-9pm-100ml-bottle.png",
+    bottleImage: "afnan-9pm-100ml-bottle.webp",
     bottleSize: [315, 640],
     family: "Sweet",
     page: "afnan-9pm.html",
@@ -117,7 +117,7 @@ var FRAGNIVO_FRAGRANCES = [
     id: "rayhaan-lion",
     featured: true,
     noteShots: [["lavender", "Lavender", "Opens"], ["cinnamon", "Cinnamon", "Heart"], ["vanilla", "Vanilla", "Stays"]],
-    bottleImage: "rayhaan-lion-100ml-bottle.png",
+    bottleImage: "rayhaan-lion-100ml-bottle.webp",
     bottleSize: [451, 640],
     family: "Amber",
     page: "rayhaan-lion.html",
@@ -153,7 +153,7 @@ var FRAGNIVO_FRAGRANCES = [
     id: "hawas-ice",
     featured: true,
     noteShots: [["apple-water", "Frozen apple", "Opens"], ["plum-glass", "Plum", "Heart"], ["driftwood", "Driftwood", "Stays"]],
-    bottleImage: "rasasi-hawas-ice-100ml-bottle.png",
+    bottleImage: "rasasi-hawas-ice-100ml-bottle.webp",
     bottleSize: [337, 640],
     family: "Fresh",
     page: "hawas-ice.html",
@@ -188,7 +188,7 @@ var FRAGNIVO_FRAGRANCES = [
   {
     id: "supremacy-silver",
     noteShots: [["apple-red", "Apple", "Opens"], ["pineapple", "Pineapple", "Heart"], ["birch-wood", "Birch", "Stays"]],
-    bottleImage: "afnan-supremacy-silver-100ml-bottle.png",
+    bottleImage: "afnan-supremacy-silver-100ml-bottle.webp",
     bottleSize: [352, 640],
     family: "Woody",
     page: "supremacy-silver.html",
@@ -223,7 +223,7 @@ var FRAGNIVO_FRAGRANCES = [
   {
     id: "rebel",
     noteShots: [["pineapple", "Pineapple", "Opens"], ["vanilla", "Vanilla", "Heart"], ["cedar-slices", "Dry woods", "Stays"]],
-    bottleImage: "afnan-9pm-rebel-100ml-bottle.png",
+    bottleImage: "afnan-9pm-rebel-100ml-bottle.webp",
     bottleSize: [275, 640],
     family: "Sweet",
     page: "rebel.html",
@@ -258,7 +258,7 @@ var FRAGNIVO_FRAGRANCES = [
   {
     id: "hawas-og",
     noteShots: [["apple-green", "Apple", "Opens"], ["sea-horizon", "Water notes", "Heart"], ["driftwood", "Driftwood", "Stays"]],
-    bottleImage: "rasasi-hawas-for-him-100ml-bottle.png",
+    bottleImage: "rasasi-hawas-for-him-100ml-bottle.webp",
     bottleSize: [350, 640],
     family: "Fresh",
     page: "hawas-og.html",
@@ -293,7 +293,7 @@ var FRAGNIVO_FRAGRANCES = [
   {
     id: "night-out",
     noteShots: [["bergamot", "Bergamot", "Opens"], ["praline", "Toffee", "Heart"], ["leather", "Suede", "Heart"]],
-    bottleImage: "afnan-9pm-night-out-100ml-bottle.png",
+    bottleImage: "afnan-9pm-night-out-100ml-bottle.webp",
     bottleSize: [289, 640],
     family: "Amber",
     page: "night-out.html",
@@ -328,7 +328,7 @@ var FRAGNIVO_FRAGRANCES = [
   {
     id: "vulcan-feu",
     noteShots: [["mango-board", "Mango", "Opens"], ["ginger-lemon", "Ginger and lemon", "Opens"], ["jasmine", "Jasmine", "Heart"]],
-    bottleImage: "french-avenue-vulcan-feu-100ml-bottle.png",   // from FRAGNIVO's own photo
+    bottleImage: "french-avenue-vulcan-feu-100ml-bottle.webp",   // from FRAGNIVO's own photo
     bottleSize: [323, 897],
     family: "Fruity",
     page: "vulcan-feu.html",
@@ -363,7 +363,7 @@ var FRAGNIVO_FRAGRANCES = [
   {
     id: "rayhaan-wolf",
     noteShots: [["spices", "Spice", "Opens"], ["praline", "Toffee", "Heart"], ["birch-wood", "Amberwood", "Stays"]],
-    bottleImage: "rayhaan-wolf-100ml-bottle.png",
+    bottleImage: "rayhaan-wolf-100ml-bottle.webp",
     bottleSize: [432, 640],
     family: "Woody",
     page: "rayhaan-wolf.html",
@@ -398,7 +398,7 @@ var FRAGNIVO_FRAGRANCES = [
   {
     id: "hawas-fire",
     noteShots: [["sage", "Sage", "Opens"], ["jasmine", "Jasmine", "Heart"], ["mineral-sand", "Mineral notes", "Stays"]],
-    bottleImage: "rasasi-hawas-fire-100ml-bottle.png",
+    bottleImage: "rasasi-hawas-fire-100ml-bottle.webp",
     bottleSize: [383, 640],
     family: "Amber",
     page: "hawas-fire.html",
@@ -433,7 +433,7 @@ var FRAGNIVO_FRAGRANCES = [
   {
     id: "hayaati-gold-elixir",
     noteShots: [["blackcurrant", "Cassis", "Opens"], ["saffron", "Saffron", "Heart"], ["leather", "Leather", "Heart"]],
-    bottleImage: "lattafa-hayaati-gold-elixir-100ml-bottle.png",
+    bottleImage: "lattafa-hayaati-gold-elixir-100ml-bottle.webp",
     bottleSize: [274, 640],
     family: "Fruity",
     page: "hayaati-gold-elixir.html",
@@ -468,7 +468,7 @@ var FRAGNIVO_FRAGRANCES = [
   {
     id: "hayaati-black",
     noteShots: [["apple-green", "Apple", "Opens"], ["cinnamon", "Cinnamon", "Heart"], ["cedar-slices", "Woody notes", "Heart"]],
-    bottleImage: "lattafa-hayaati-100ml-bottle.png",
+    bottleImage: "lattafa-hayaati-100ml-bottle.webp",
     bottleSize: [281, 640],
     family: "Fresh",
     page: "hayaati-black.html",

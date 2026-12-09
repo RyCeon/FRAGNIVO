@@ -225,7 +225,7 @@
     var from = Math.min.apply(null, F.map(function (p) { return p.decant; }));
     var desc = f ? "Buy " + f.fullName + " in Sri Lanka: 10 ml decant " + plain(f.decant) + " or 100 ml bottle " + plain(f.bottle) + ". " + f.seoNotes + " Pay on delivery at FRAGNIVO."
       : $('meta[name="description"]').getAttribute("content").replace("{from}", plain(from));
-    var image = U + "/assets/img/" + (f ? (f.bottleImage || "decant-" + f.id + ".png") : "lattafa-khamrah-100ml-bottle.png");
+    var image = U + "/assets/img/" + (f ? (f.bottleImage ? f.bottleImage.replace(".webp", ".png") : "decant-" + f.id + ".png") : "lattafa-khamrah-100ml-bottle.png");
     function meta(attr, key, val) {
       var m = $("meta[" + attr + '="' + key + '"]');
       if (!m) { m = document.createElement("meta"); m.setAttribute(attr, key); head.appendChild(m); }
@@ -282,7 +282,7 @@
     if (f) {
       graph.push(crumbs([["Home", ""], ["Shop", "shop.html"], [f.fullName, f.page]]));
       graph.push({ "@type": "Product", "@id": url + "#product", name: f.fullName, alternateName: f.name, description: desc, brand: { "@type": "Brand", name: f.brand }, category: "Health & Beauty > Personal Care > Cosmetics > Perfume & Cologne",
-        image: [U + "/assets/img/decant-" + f.id + ".png"].concat(f.bottleImage ? [U + "/assets/img/" + f.bottleImage] : []), url: url,
+        image: [U + "/assets/img/decant-" + f.id + ".png"].concat(f.bottleImage ? [U + "/assets/img/" + f.bottleImage.replace(".webp", ".png")] : []), url: url,
         additionalProperty: [["Concentration", f.concentration], ["Scent type", f.scentType], ["Top notes", f.notes.top.join(", ")], ["Heart notes", f.notes.heart.join(", ")], ["Base notes", f.notes.base.join(", ")]].map(function (x) { return { "@type": "PropertyValue", name: x[0], value: x[1] }; }),
         offers: [offer(f, SIZES.decant, f.decant), offer(f, SIZES.bottle, f.bottle)] });
       graph.push(faq(answers(f)));
@@ -295,22 +295,29 @@
 
   /* --- home: one fragrance in focus at a time --------------------------------- */
   function slideHTML(f) {
-    return '<div class="slide__bg"><img src="assets/img/' + f.hero + '.jpg" alt="' + esc(f.heroAlt) + '" loading="lazy" draggable="false"></div>' +
+    var html = '<div class="slide__bg"><img src="assets/img/' + f.hero + '.jpg" alt="' + esc(f.heroAlt) + '" loading="lazy" draggable="false"></div>' +
       '<div class="slide__copy"><p class="eyebrow">' + esc(f.fullName) + " &middot; " + esc(f.concentration) + "</p>" +
       '<p class="slide__name">' + esc(f.lead) + " <em>" + esc(f.accent) + "</em></p>" +
       '<p class="slide__line">' + esc(f.tagline) + "</p>" +
       '<p class="slide__price">100 ml bottle ' + rs(f.bottle) + " &middot; 10 ml decant " + rs(f.decant) + "</p>" +
       '<a class="btn btn--gold" href="' + f.page + '">View fragrance</a></div>' +
       '<div class="slide__stage">' + stage(f, false) + "</div>";
+    // pictures wait (data-src) until the slide is about to be shown, so the page opens quickly
+    return html.replace(/(<img\b[^>]*?) src=/g, "$1 data-src=");
   }
   function initHero() {
     var hero = $("[data-hero]");
     if (!hero) return;
     var slides = $$(".slide", hero), ticks = $$(".hero__ticks i", hero), n = slides.length, cur = 0, dx = 0, timer = null, visible = true, wait = 7000;
+    var pageLoaded = document.readyState === "complete";
+    function loadPics(s) { $$("img[data-src]", s).forEach(function (im) { im.src = im.getAttribute("data-src"); im.removeAttribute("data-src"); }); }
+    window.addEventListener("load", function () { pageLoaded = true; place(); });
     function place() {
       var half = Math.floor(n / 2);
       slides.forEach(function (s, i) {
         var d = ((i - cur + n + half) % n) - half;
+        // the slide on show loads now; its neighbours load once the page itself has finished
+        if (d === 0 || (Math.abs(d) === 1 && pageLoaded)) loadPics(s);
         s.style.transform = "translateX(calc(" + d * 100 + "% + " + dx + "px))";
         s.style.visibility = Math.abs(d) > 1 ? "hidden" : "visible";
         s.toggleAttribute("inert", d !== 0);
